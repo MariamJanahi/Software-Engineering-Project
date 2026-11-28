@@ -48,6 +48,11 @@ http://maven.apache.org/xsd/maven-4.0.0.xsd">
                     <target>17</target>
                 </configuration>
             </plugin>
+                 <plugin>
+                   <groupId>org.apache.maven.plugins</groupId>
+                   <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
+            </plugin>
         </plugins>
     </build>
 
