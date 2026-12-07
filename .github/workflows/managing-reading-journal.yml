@@ -33,59 +33,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: "Managing Reading Journal/pom.xml"
 
-      # JUnit 5 runs the Phase 3 tests, JUnit 4 is needed for the Phase 4 Randoop tests.
-      # Each file is checked against its published checksum before it is used.
-      - name: Download JUnit
-        run: |
-          LIBS="$RUNNER_TEMP/libs"
-          mkdir -p "$LIBS"
-          BASE=https://repo1.maven.org/maven2
-          curl -fsSL --retry 3 -o "$LIBS/junit-console.jar" "$BASE/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar"
-          curl -fsSL --retry 3 -o "$LIBS/junit-4.13.2.jar" "$BASE/junit/junit/4.13.2/junit-4.13.2.jar"
-          curl -fsSL --retry 3 -o "$LIBS/hamcrest-core-1.3.jar" "$BASE/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
-          cd "$LIBS"
-          sha1sum -c <<'EOF'
-          552303cce67dc3485ded393d744c0f6b5cae355b  junit-console.jar
-          8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12  junit-4.13.2.jar
-          42a25dc3219429f0e5d060061f71acb49bf010a0  hamcrest-core-1.3.jar
-          EOF
-
-      - name: Compile the classes
-        run: |
-          mkdir -p build/main
-          javac -encoding UTF-8 -d build/main business/*.java data/*.java presentation/*.java
-
-      - name: Compile the tests
-        run: |
-          LIBS="$RUNNER_TEMP/libs"
-          mkdir -p build/test
-          javac -encoding UTF-8 -nowarn \
-            -cp "build/main:$LIBS/junit-console.jar:$LIBS/junit-4.13.2.jar:$LIBS/hamcrest-core-1.3.jar" \
-            -d build/test test/*.java randoop/*.java
-
-      - name: Run the JUnit tests (Phase 3)
-        run: |
-          java -jar "$RUNNER_TEMP/libs/junit-console.jar" execute \
-            --class-path build/main \
-            --class-path build/test \
-            --select-class JournalEntryTest \
-            --select-class JournalStorageTest \
-            --select-class JournalManagerTest \
-            --select-class MainTest \
-            --fail-if-no-tests \
-            --details=tree
-
-      # Runs even if the Phase 3 tests failed, so both results are always shown
-      - name: Run the Randoop regression tests (Phase 4)
-        if: ${{ !cancelled() }}
-        run: |
-          LIBS="$RUNNER_TEMP/libs"
-          java -jar "$LIBS/junit-console.jar" execute \
-            --class-path build/main \
-            --class-path build/test \
-            --class-path "$LIBS/junit-4.13.2.jar" \
-            --class-path "$LIBS/hamcrest-core-1.3.jar" \
-            --select-class RegressionTest \
-            --fail-if-no-tests \
-            --details=summary
+      # pom.xml lists JUnit 5 (Phase 3 tests) and JUnit 4 (Phase 4 Randoop tests).
+      # Maven compiles the classes, runs both sets of tests, and fails the check if any test fails.
+      - name: Build and test with Maven
+        run: mvn -B package
