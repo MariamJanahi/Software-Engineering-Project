@@ -128,6 +128,16 @@ class ReadingStatusServiceTest {
         assertEquals(ReadingStatus.FINISHED, service.parseStatusText("  DONE  "));
     }
 
+    // Words meaning "not finished" must not be mistaken for "finished".
+    @Test
+    void parseStatusTextNotFinishedWords() {
+        ReadingStatusService service = serviceWith();
+        assertEquals(ReadingStatus.READING, service.parseStatusText("unfinished"));
+        assertEquals(ReadingStatus.READING, service.parseStatusText("not finished yet"));
+        assertEquals(ReadingStatus.READING, service.parseStatusText("Incomplete"));
+        assertEquals(ReadingStatus.READING, service.parseStatusText("not complete"));
+    }
+
     // Words meaning "not started" are recognised. "to read" must not be mistaken for "reading".
     @Test
     void parseStatusTextToReadWords() {
