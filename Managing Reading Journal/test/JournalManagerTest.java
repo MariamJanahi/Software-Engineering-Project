@@ -23,6 +23,22 @@ public class JournalManagerTest {
         manager = new JournalManager(storage);
     }
 
+    // Tests that the manager cannot be created without storage.
+    @Test
+    public void testConstructorRejectsNullStorage() {
+        assertThrows(NullPointerException.class, () -> new JournalManager(null));
+    }
+
+    // Tests that an entry cannot be changed by calling its setters directly, skipping the manager's rules.
+    @Test
+    public void testEntriesCannotBeChangedOutsideManager() {
+        manager.addEntry("Dune", "A note", "", 0);
+        manager.getEntry(1).setNotes("");
+        manager.getAllEntries().get(0).setNotes("");
+
+        assertEquals("A note", manager.getEntry(1).getNotes());
+    }
+
     // ---------- Adding entries ----------
 
     // Tests that an entry with only notes is saved.
