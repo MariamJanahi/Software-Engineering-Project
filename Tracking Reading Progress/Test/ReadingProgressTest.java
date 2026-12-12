@@ -67,6 +67,17 @@ public class ReadingProgressTest {
         });
     }
 
+    // Tests that a negative current page is rejected.
+    @Test
+    public void testNegativeCurrentPage() {
+        ReadingProgress book = new ReadingProgress("Java", 100);
+
+        // Verify that updating to page -1 throws an exception.
+        assertThrows(IllegalArgumentException.class, () -> {
+            book.updateCurrentPage(-1);
+        });
+    }
+
     // Tests that the progress is correct when the book is completed.
     @Test
     public void testReadingCompleted() {

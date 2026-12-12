@@ -56,8 +56,8 @@ jobs:
         run: |
           mkdir -p build/classes
 
-          # Find Java files in all project folders
-          find Business DataLayer Presentation Test RandoopTests RandoopDataTests \
+          # Find Java files in project folders
+          find Business DataLayer Presentation Test RandoopAllTests \
             -type f -name "*.java" -print > sources.txt
 
           # Check that Java files were found

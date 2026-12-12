@@ -1,6 +1,6 @@
 import java.util.Scanner; // Imports Scanner to read input from the user.
 
-public class main {
+public class Main {
     public static void main(String[] args) {
         // Create a Scanner to read input from the user.
         Scanner input = new Scanner(System.in);
@@ -74,12 +74,7 @@ public class main {
                     break;
 
                 case 2:
-                    // Ask for the title of the book to update.
-                    System.out.print("Enter book title: ");
-                    String updateTitle = input.nextLine().trim();
-
-                    // Retrieve the book's reading progress record.
-                    ReadingProgress updateBook = data.getProgress(updateTitle);
+                    ReadingProgress updateBook = findBookByTitle(data, input);
 
                     // Stop if the requested book does not exist.
                     if (updateBook == null) {
@@ -110,12 +105,7 @@ public class main {
                     break;
 
                 case 3:
-                    // Ask for the title of the book to display.
-                    System.out.print("Enter book title: ");
-                    String viewTitle = input.nextLine().trim();
-
-                    // Retrieve the selected book.
-                    ReadingProgress book = data.getProgress(viewTitle);
+                    ReadingProgress book = findBookByTitle(data, input);
 
                     // Display an error if the book is not found.
                     if (book == null) {
@@ -162,6 +152,22 @@ public class main {
         }
         // Close the Scanner when the program finishes.
         input.close();
+    }
+
+    /**
+     * Finds a book using its title entered by the user.
+     *
+     * @param data the reading progress data manager
+     * @param input the scanner used to read user input
+     * @return the matching book, or null if the book is not found
+     */
+    private static ReadingProgress findBookByTitle(ReadingProgressData data, Scanner input) {
+        // Ask the user for the book title.
+        System.out.print("Enter book title: ");
+        String title = input.nextLine().trim();
+
+        // Retrieve and return the book using its title.
+        return data.getProgress(title);
     }
 }
 
