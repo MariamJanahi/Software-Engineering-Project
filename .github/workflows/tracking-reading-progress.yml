@@ -1,4 +1,3 @@
-
 # Workflow name
 name: Tracking Reading Progress Tests
 
@@ -58,7 +57,7 @@ jobs:
           mkdir -p build/classes
 
           # Find Java files in project folders
-          find Business DataLayer Presentation Test RandoopTests_New RandoopTests_ReadingProgress \
+          find Business DataLayer Presentation Test RandoopAllTests \
             -type f -name "*.java" -print > sources.txt
 
           # Check that Java files were found
