@@ -1,0 +1,9 @@
+# Java compiled files
+*.class
+
+# Build output
+out/
+target/
+
+# IntelliJ workspace settings
+.idea/workspace.xml
