@@ -99,6 +99,12 @@ public class ReadingStatusService {
             return ReadingStatus.UNKNOWN;
         }
         String s = text.trim().toLowerCase();
+        // Phrases meaning "not finished" are checked first, because "unfinished"
+        // contains "finish" and "incomplete" contains "complete".
+        if (s.contains("unfinish") || s.contains("not finish")
+                || s.contains("incomplete") || s.contains("not complete")) {
+            return ReadingStatus.READING;
+        }
         if (s.contains("finish") || s.contains("complete") || s.equals("done")) {
             return ReadingStatus.FINISHED;
         }
