@@ -4,8 +4,13 @@ import java.util.ArrayList;
  * Stores all the journal entries while the program is running.
  * <p>
  * This is the data layer of the Managing Reading Journal use case. It holds the whole list of
- * {@link JournalEntry} objects in an {@link ArrayList}, and adds, finds and removes entries in it.
+ * {@link JournalEntry} objects in an {@link ArrayList}, and adds, finds, updates and removes entries in it.
  * It also hands out a new ID for every entry it stores, starting from 1, so no two entries share an ID.
+ * </p>
+ * <p>
+ * The stored entries never leave this class. Every method that returns an entry returns a copy, so
+ * changing that copy does not change the journal. A change is only kept once it is saved back with
+ * {@link #updateEntry(JournalEntry)}, which {@link JournalManager} does after checking the change.
  * </p>
  * <p>
  * It does not check whether the data makes sense, that is done by {@link JournalManager} in the
@@ -33,38 +38,54 @@ public class JournalStorage {
      * @param notes the notes and thoughts, or an empty string
      * @param review the review, or an empty string
      * @param rating the star rating, or 0 if there is none
-     * @return the entry that was stored, including its new ID
+     * @return a copy of the entry that was stored, including its new ID
      */
     public JournalEntry addEntry(String bookTitle, String notes, String review, int rating) {
         JournalEntry entry = new JournalEntry(nextEntryId, bookTitle, notes, review, rating);
         entries.add(entry);
         nextEntryId++;
-        return entry;
+        return new JournalEntry(entry);
     }
 
     /**
      * Finds an entry by its ID.
      *
      * @param entryId the ID of the entry to look for
-     * @return the matching entry, or null if no entry has that ID
+     * @return a copy of the matching entry, or null if no entry has that ID
      */
     public JournalEntry getEntry(int entryId) {
-        for (JournalEntry entry : entries) {
-            if (entry.getEntryId() == entryId) {
-                return entry;
-            }
-        }
-        return null;
+        JournalEntry entry = findEntry(entryId);
+        return (entry == null) ? null : new JournalEntry(entry);
     }
 
     /**
-     * Returns every entry in the journal. A copy of the list is returned so that other classes
-     * cannot add or remove entries without going through this class.
+     * Returns every entry in the journal. The list and the entries in it are copies, so other
+     * classes cannot add, remove or change entries without going through this class.
      *
-     * @return a copy of the list of all entries, in the order they were written
+     * @return copies of all entries, in the order they were written
      */
     public ArrayList<JournalEntry> getAllEntries() {
-        return new ArrayList<>(entries);
+        ArrayList<JournalEntry> copies = new ArrayList<>();
+        for (JournalEntry entry : entries) {
+            copies.add(new JournalEntry(entry));
+        }
+        return copies;
+    }
+
+    /**
+     * Saves changes made to an entry. The stored entry with the same ID is replaced by a copy of
+     * the one given.
+     *
+     * @param changedEntry the entry with its changes
+     * @return true if the entry was found and saved, false if no entry has that ID
+     */
+    public boolean updateEntry(JournalEntry changedEntry) {
+        JournalEntry stored = findEntry(changedEntry.getEntryId());
+        if (stored == null) {
+            return false;
+        }
+        entries.set(entries.indexOf(stored), new JournalEntry(changedEntry));
+        return true;
     }
 
     /**
@@ -74,7 +95,7 @@ public class JournalStorage {
      * @return true if the entry was found and removed, false if no entry has that ID
      */
     public boolean deleteEntry(int entryId) {
-        JournalEntry entry = getEntry(entryId);
+        JournalEntry entry = findEntry(entryId);
         if (entry == null) {
             return false;
         }
@@ -89,5 +110,15 @@ public class JournalStorage {
      */
     public int getEntryCount() {
         return entries.size();
+    }
+
+    // Finds the stored entry itself (not a copy). Only used inside this class.
+    private JournalEntry findEntry(int entryId) {
+        for (JournalEntry entry : entries) {
+            if (entry.getEntryId() == entryId) {
+                return entry;
+            }
+        }
+        return null;
     }
 }

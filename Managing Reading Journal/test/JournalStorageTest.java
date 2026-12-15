@@ -55,9 +55,47 @@ public class JournalStorageTest {
     @Test
     public void testGetEntryFindsById() {
         storage.addEntry("Dune", "A note", "", 0);
-        JournalEntry hobbit = storage.addEntry("The Hobbit", "Another note", "", 0);
+        storage.addEntry("The Hobbit", "Another note", "", 0);
 
-        assertSame(hobbit, storage.getEntry(2));
+        JournalEntry found = storage.getEntry(2);
+        assertEquals(2, found.getEntryId());
+        assertEquals("The Hobbit", found.getBookTitle());
+        assertEquals("Another note", found.getNotes());
+    }
+
+    // Tests that changing an entry returned by getEntry, getAllEntries or addEntry does not change the stored one.
+    @Test
+    public void testReturnedEntriesAreCopies() {
+        JournalEntry added = storage.addEntry("Dune", "A note", "", 0);
+        added.setNotes("Changed through addEntry");
+        storage.getEntry(1).setNotes("Changed through getEntry");
+        storage.getAllEntries().get(0).setRating(5);
+
+        JournalEntry stored = storage.getEntry(1);
+        assertEquals("A note", stored.getNotes());
+        assertEquals(0, stored.getRating());
+        assertNull(stored.getDateEdited());
+    }
+
+    // Tests that updateEntry saves the changes made to a copy.
+    @Test
+    public void testUpdateEntrySavesChanges() {
+        storage.addEntry("Dune", "A note", "", 0);
+        JournalEntry entry = storage.getEntry(1);
+        entry.setReview("A review");
+
+        assertTrue(storage.updateEntry(entry));
+        assertEquals("A review", storage.getEntry(1).getReview());
+        assertEquals("A note", storage.getEntry(1).getNotes());
+    }
+
+    // Tests that updateEntry returns false for an entry that is not in the journal.
+    @Test
+    public void testUpdateEntryUnknownId() {
+        JournalEntry notStored = new JournalEntry(99, "Dune", "A note", "", 0);
+
+        assertFalse(storage.updateEntry(notStored));
+        assertEquals(0, storage.getEntryCount());
     }
 
     // Tests that looking up an ID that does not exist returns null.

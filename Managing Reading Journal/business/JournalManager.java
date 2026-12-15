@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Objects;
 
 /**
  * Handles the rules of the Managing Reading Journal use case.
@@ -39,9 +40,10 @@ public class JournalManager {
      * JUnit tests, so a test can set up the storage and then check what the manager did to it.
      *
      * @param storage the storage to read entries from and save them to
+     * @throws NullPointerException if storage is null
      */
     public JournalManager(JournalStorage storage) {
-        this.storage = storage;
+        this.storage = Objects.requireNonNull(storage, "Storage cannot be null.");
     }
 
     /**
@@ -87,6 +89,7 @@ public class JournalManager {
         }
         checkText(newNotes, "Notes");
         entry.setNotes(newNotes.trim());
+        storage.updateEntry(entry);
         return true;
     }
 
@@ -105,6 +108,7 @@ public class JournalManager {
         }
         checkText(newReview, "Review");
         entry.setReview(newReview.trim());
+        storage.updateEntry(entry);
         return true;
     }
 
@@ -123,6 +127,7 @@ public class JournalManager {
         }
         checkRating(newRating);
         entry.setRating(newRating);
+        storage.updateEntry(entry);
         return true;
     }
 
@@ -140,6 +145,7 @@ public class JournalManager {
         }
         checkCanRemove(entry, entry.hasNotes(), "notes");
         entry.setNotes("");
+        storage.updateEntry(entry);
         return true;
     }
 
@@ -157,6 +163,7 @@ public class JournalManager {
         }
         checkCanRemove(entry, entry.hasReview(), "review");
         entry.setReview("");
+        storage.updateEntry(entry);
         return true;
     }
 
@@ -174,6 +181,7 @@ public class JournalManager {
         }
         checkCanRemove(entry, entry.hasRating(), "rating");
         entry.setRating(NO_RATING);
+        storage.updateEntry(entry);
         return true;
     }
 

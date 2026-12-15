@@ -100,4 +100,54 @@ public class JournalEntryTest {
         assertFalse(entry.hasReview());
         assertFalse(entry.hasRating());
     }
+
+    // Tests that a copy keeps every value, and that changing the copy does not change the original.
+    @Test
+    public void testCopyConstructor() {
+        JournalEntry original = new JournalEntry(7, "Dune", "A note", "A review", 4);
+        original.setNotes("Edited note");
+
+        JournalEntry copy = new JournalEntry(original);
+        assertEquals(7, copy.getEntryId());
+        assertEquals("Dune", copy.getBookTitle());
+        assertEquals("Edited note", copy.getNotes());
+        assertEquals("A review", copy.getReview());
+        assertEquals(4, copy.getRating());
+        assertEquals(original.getDateWritten(), copy.getDateWritten());
+        assertEquals(original.getDateEdited(), copy.getDateEdited());
+
+        copy.setRating(1);
+        assertEquals(4, original.getRating());
+    }
+
+    // Tests that setRating rejects ratings outside 0 to 5 and keeps the old rating.
+    @Test
+    public void testSetRatingRejectsInvalidRating() {
+        JournalEntry entry = new JournalEntry(1, "Dune", "", "", 3);
+
+        assertThrows(IllegalArgumentException.class, () -> entry.setRating(-1));
+        assertThrows(IllegalArgumentException.class, () -> entry.setRating(10));
+        assertEquals(3, entry.getRating());
+        assertNull(entry.getDateEdited());
+    }
+
+    // Tests that the constructor rejects a rating outside 0 to 5.
+    @Test
+    public void testConstructorRejectsInvalidRating() {
+        assertThrows(IllegalArgumentException.class, () -> new JournalEntry(1, "Dune", "A note", "", 6));
+    }
+
+    // Tests that null notes and review are stored as empty, so hasNotes and hasReview do not crash.
+    @Test
+    public void testNullNotesAndReviewAreStoredAsEmpty() {
+        JournalEntry entry = new JournalEntry(1, "Dune", null, null, 4);
+
+        assertFalse(entry.hasNotes());
+        assertFalse(entry.hasReview());
+
+        entry.setNotes(null);
+        entry.setReview(null);
+        assertEquals("", entry.getNotes());
+        assertEquals("", entry.getReview());
+    }
 }
